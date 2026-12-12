@@ -1,0 +1,9 @@
+2026-12-11
+Target: Project_SIMS/Project_SIMS.sln
+Restore: succeeded
+Build: succeeded; warnings 0; errors 0
+SIMS.Tests: total 37, passed 37, failed 0, skipped 0
+SIMS.UiTests isolated AdminUrl_LoggedInStudent_RedirectsToAccessDenied: total 1, passed 1, failed 0, skipped 0
+Full solution test suite: NOT RUN. UI suite includes a persistent student creation test against the existing database.
+Earlier isolated admin login test: total 1, passed 0, failed 1, skipped 0; redirect wait timed out, reason not established.
+No test summary screenshot was captured.

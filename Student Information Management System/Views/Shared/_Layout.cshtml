@@ -1,0 +1,79 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SIMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="navigation-progress" id="navigationProgress" aria-hidden="true"></div>
+    <span class="visually-hidden" id="navigationStatus" role="status" aria-live="polite"></span>
+    <header class="sims-topbar">
+        <div class="topbar-brand-wrap">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <button class="sidebar-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#simsSidebar" aria-controls="simsSidebar" aria-expanded="false" aria-label="Toggle navigation"><i class="bi bi-list"></i></button>
+            }
+            <a class="sims-brand" asp-controller="Home" asp-action="Index"><span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span><span>SIMS<small>ACADEMIC PORTAL</small></span></a>
+        </div>
+        <div class="topbar-user"><partial name="_LoginPartial" /></div>
+    </header>
+
+    <div class="sims-shell">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <aside class="sims-sidebar collapse" id="simsSidebar">
+                <div class="sidebar-label">WORKSPACE</div>
+                <nav class="sidebar-nav" aria-label="Main navigation">
+                    <a class="sidebar-link @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
+                    @if (User.IsInRole("Administrator"))
+                    {
+                        <div class="sidebar-label sidebar-group-label">MANAGEMENT</div>
+                        <a class="sidebar-link @(currentController == "Student" ? "active" : "")" asp-controller="Student" asp-action="Index"><i class="bi bi-people-fill"></i><span>Students</span></a>
+                        <a class="sidebar-link @(currentController == "Faculty" ? "active" : "")" asp-controller="Faculty" asp-action="Index"><i class="bi bi-person-workspace"></i><span>Faculty</span></a>
+                        <a class="sidebar-link @(currentController == "Course" ? "active" : "")" asp-controller="Course" asp-action="Index"><i class="bi bi-journals"></i><span>Courses</span></a>
+                        <a class="sidebar-link @(currentController == "StudentImport" || currentController == "CsvData" ? "active" : "")" asp-controller="CsvData" asp-action="Index"><i class="bi bi-file-earmark-spreadsheet"></i><span>CSV Import</span></a>
+                    }
+                    @if (User.IsInRole("Faculty"))
+                    {
+                        <div class="sidebar-label sidebar-group-label">TEACHING</div>
+                        <a class="sidebar-link @(currentController == "Grade" ? "active" : "")" asp-controller="Grade" asp-action="MyClasses"><i class="bi bi-journal-check"></i><span>Gradebook</span></a>
+                    }
+                    @if (User.IsInRole("Student"))
+                    {
+                        <div class="sidebar-label sidebar-group-label">MY ACADEMICS</div>
+                        <a class="sidebar-link @(currentController == "Enrollment" && currentAction == "Browse" ? "active" : "")" asp-controller="Enrollment" asp-action="Browse"><i class="bi bi-search"></i><span>Browse courses</span></a>
+                        <a class="sidebar-link @(currentController == "Enrollment" && currentAction == "MyEnrollments" ? "active" : "")" asp-controller="Enrollment" asp-action="MyEnrollments"><i class="bi bi-calendar-week"></i><span>Timetable</span></a>
+                        <a class="sidebar-link @(currentController == "Student" && currentAction == "MyTranscript" ? "active" : "")" asp-controller="Student" asp-action="MyTranscript"><i class="bi bi-award"></i><span>Transcript</span></a>
+                    }
+                </nav>
+                <div class="sidebar-footer"><span class="sidebar-footer-icon"><i class="bi bi-shield-check"></i></span><span><strong>Secure workspace</strong><small>Access based on your role</small></span></div>
+            </aside>
+        }
+        <div class="sims-content">
+            <main class="sims-main" role="main">
+                @if (TempData["Success"] != null)
+                {<div class="alert alert-success alert-dismissible fade show" role="alert"><i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>}
+                @if (TempData["Error"] != null)
+                {<div class="alert alert-danger alert-dismissible fade show" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>}
+                @RenderBody()
+            </main>
+            <footer class="sims-footer"><span>© @DateTime.Today.Year SIMS · Student Information Management System</span><span>ASP.NET Core 8</span></footer>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

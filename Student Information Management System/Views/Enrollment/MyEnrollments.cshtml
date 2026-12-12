@@ -1,0 +1,93 @@
+@model Student_Information_Management_System.Models.MyEnrollmentsViewModel
+@{
+    ViewData["Title"] = "My schedule";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0 fw-bold"><i class="bi bi-journal-text me-2 text-primary"></i>My schedule</h1>
+    <a asp-action="Browse" class="btn btn-outline-primary">
+        <i class="bi bi-search me-1"></i>Register for courses
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header sims-card-header">
+        <i class="bi bi-table me-1"></i>@Model.Enrollments.Count enrollments
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Enrollments.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>You have no course enrollments yet.
+                <br />
+                <a asp-action="Browse" class="btn btn-primary mt-2">
+                    <i class="bi bi-search me-1"></i>Browse courses
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Course code</th>
+                            <th>Course name</th>
+                            <th class="text-center">Credits</th>
+                            <th>Semester</th>
+                            <th>Enrollment date</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var e in Model.Enrollments)
+                        {
+                            <tr>
+                                <td><span class="badge bg-light text-dark fw-semibold">@e.CourseCode</span></td>
+                                <td class="fw-semibold">@e.CourseName</td>
+                                <td class="text-center"><span class="badge bg-primary">@e.Credits</span></td>
+                                <td>@e.Semester</td>
+                                <td>@e.EnrolledAt.ToString("MM/dd/yyyy HH:mm")</td>
+                                <td class="text-center">
+                                    @{
+                                        string badgeClass = e.Status switch
+                                        {
+                                            "Registered" => "badge-status-registered",
+                                            "Completed" => "badge-status-completed",
+                                            _ => "badge-status-cancelled"
+                                        };
+                                        string statusLabel = e.Status switch
+                                        {
+                                            "Registered" => "In progress",
+                                            "Completed" => "Completed",
+                                            _ => "Cancelled"
+                                        };
+                                    }
+                                            <span class="badge @badgeClass">@statusLabel</span>
+                                </td>
+                                <td class="text-center">
+                                    @if (e.Status == "Registered")
+                                    {
+                                        <form asp-action="Cancel" method="post" class="d-inline"
+                                              onsubmit="return confirm('Cancel enrollment in @e.CourseName?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="enrollmentId" value="@e.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-x-circle me-1"></i>Cancel
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

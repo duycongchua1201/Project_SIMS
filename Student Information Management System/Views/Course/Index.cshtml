@@ -1,0 +1,75 @@
+@model Student_Information_Management_System.Models.CourseIndexViewModel
+@{
+    ViewData["Title"] = "Course Management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0 fw-bold"><i class="bi bi-book-fill me-2 text-primary"></i>Courses</h1>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="CsvData" asp-action="Index" asp-route-entity="courses" class="btn btn-outline-primary">
+            <i class="bi bi-upload me-1"></i>Nhập CSV
+        </a>
+        <a asp-controller="CsvData" asp-action="Export" asp-route-entity="courses" class="btn btn-outline-success">
+            <i class="bi bi-download me-1"></i>Xuất CSV (tất cả môn học)
+        </a>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Add course
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header sims-card-header">
+        <i class="bi bi-table me-1"></i>Total: @Model.Courses.Count courses
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Courses.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>No courses yet.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Course code</th>
+                            <th>Course name</th>
+                            <th class="text-center">Credits</th>
+                            <th>Description</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.Courses)
+                        {
+                            <tr>
+                                <td><span class="badge bg-light text-dark fw-semibold">@c.CourseCode</span></td>
+                                <td class="fw-semibold">@c.Name</td>
+                                <td class="text-center">
+                                    <span class="badge bg-primary">@c.Credits credits</span>
+                                </td>
+                                <td class="text-muted small">@(c.Description ?? "—")</td>
+                                <td class="text-center">
+                                    <a asp-action="Edit" asp-route-id="@c.Id"
+                                       class="btn btn-sm btn-outline-warning me-1" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Delete course @c.Name?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

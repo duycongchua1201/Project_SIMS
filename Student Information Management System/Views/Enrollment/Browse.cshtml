@@ -1,0 +1,118 @@
+@model Student_Information_Management_System.Models.BrowseClassSectionsViewModel
+@{
+    ViewData["Title"] = "Course registration";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0 fw-bold"><i class="bi bi-search me-2 text-primary"></i>Course registration</h1>
+    <div class="d-flex gap-2">
+        <a asp-controller="CsvData" asp-action="Export" asp-route-entity="class-sections"
+           asp-route-semester="@Model.SemesterFilter" class="btn btn-outline-success">
+            <i class="bi bi-download me-1"></i>Xuất CSV
+        </a>
+        @if (!string.IsNullOrEmpty(Model.SemesterFilter))
+        {
+            <a asp-controller="CsvData" asp-action="Export" asp-route-entity="class-sections" asp-route-all="true"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-download me-1"></i>Xuất tất cả
+            </a>
+        }
+        <a asp-action="MyEnrollments" class="btn btn-outline-primary">
+            <i class="bi bi-journal-text me-1"></i>My schedule
+        </a>
+    </div>
+</div>
+
+@* Filter by semester *@
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+            <label class="fw-semibold mb-0">Semester:</label>
+            <a asp-action="Browse" class="btn btn-sm @(string.IsNullOrEmpty(Model.SemesterFilter) ? "btn-primary" : "btn-outline-primary")">
+                All
+            </a>
+            @foreach (var sem in Model.AvailableSemesters)
+            {
+                <a asp-action="Browse" asp-route-semester="@sem"
+                   class="btn btn-sm @(Model.SemesterFilter == sem ? "btn-primary" : "btn-outline-primary")">
+                    @sem
+                </a>
+            }
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header sims-card-header">
+        <i class="bi bi-table me-1"></i>@Model.Sections.Count class sections
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Sections.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>No class sections are available.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Course code</th>
+                            <th>Course name</th>
+                            <th class="text-center">Credits</th>
+                            <th>Faculty</th>
+                            <th>Semester</th>
+                            <th>Schedule</th>
+                            <th class="text-center">Capacity</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.Sections)
+                        {
+                            <tr class="@(s.IsRegistered ? "table-success" : "")">
+                                <td><span class="badge bg-light text-dark fw-semibold">@s.CourseCode</span></td>
+                                <td class="fw-semibold">@s.CourseName</td>
+                                <td class="text-center"><span class="badge bg-primary">@s.Credits</span></td>
+                                <td>@s.FacultyName</td>
+                                <td>@s.Semester</td>
+                                <td class="text-muted small">@(s.Schedule ?? "—")</td>
+                                <td class="text-center">
+                                    <span class="@(s.IsFull ? "text-danger" : "text-success") fw-semibold">
+                                        @s.RegisteredCount / @s.MaxStudents
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    @if (s.IsRegistered)
+                                    {
+                                        <span class="badge badge-status-registered">
+                                            <i class="bi bi-check-circle me-1"></i>Registered
+                                        </span>
+                                    }
+                                    else if (s.IsFull)
+                                    {
+                                        <span class="badge badge-status-cancelled">Full</span>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="Register" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="classSectionId" value="@s.Id" />
+                                            <input type="hidden" name="semester" value="@Model.SemesterFilter" />
+                                            <button type="submit" class="btn btn-sm btn-primary"
+                                                    onclick="return confirm('Register for @s.CourseName?')">
+                                                <i class="bi bi-plus-circle me-1"></i>Register
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

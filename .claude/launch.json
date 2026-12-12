@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"sims-web","runtimeExecutable":"dotnet","runtimeArgs":["run","--no-build","--project","Student Information Management System/Student Information Management System.csproj","--launch-profile","http"],"port":5133}]}

@@ -1,0 +1,126 @@
+@model Student_Information_Management_System.Models.GradeSheetViewModel
+@{
+    ViewData["Title"] = $"Gradebook – {Model.CourseCode}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-0 fw-bold">
+            <i class="bi bi-ui-checks-grid me-2 text-primary"></i>Enter grades
+        </h1>
+        <p class="text-muted mb-0 small">
+            <span class="badge bg-light text-dark me-1">@Model.CourseCode</span>
+            @Model.CourseName — Semester: <strong>@Model.Semester</strong>
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="CsvData" asp-action="Export" asp-route-entity="grades"
+           asp-route-classSectionId="@Model.ClassSectionId" class="btn btn-outline-success">
+            <i class="bi bi-download me-1"></i>Xuất CSV
+        </a>
+        <a asp-action="MyClasses" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+    </div>
+</div>
+
+@if (!Model.Entries.Any())
+{
+    <div class="card">
+        <div class="card-body text-center py-5 text-muted">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>No students are enrolled in this class section.
+        </div>
+    </div>
+}
+else
+{
+    <form asp-action="SaveGrades" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="ClassSectionId" value="@Model.ClassSectionId" />
+        <input type="hidden" name="CourseCode" value="@Model.CourseCode" />
+        <input type="hidden" name="CourseName" value="@Model.CourseName" />
+        <input type="hidden" name="Semester" value="@Model.Semester" />
+
+        <div class="card">
+            <div class="card-header sims-card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-people me-1"></i>@Model.Entries.Count students</span>
+                <button type="submit" class="btn btn-sm btn-light fw-semibold">
+                    <i class="bi bi-save me-1"></i>Save grades
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th style="width:50px">#</th>
+                                <th>Student ID</th>
+                                <th>Full name</th>
+                                <th class="text-center" style="width:110px">Coursework</th>
+                                <th class="text-center" style="width:110px">Midterm</th>
+                                <th class="text-center" style="width:110px">Final</th>
+                                <th class="text-center" style="width:90px">Total (10)</th>
+                                <th class="text-center" style="width:80px">Score (4.0)</th>
+                                <th class="text-center" style="width:70px">Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Entries.Count; i++)
+                            {
+                                var entry = Model.Entries[i];
+                                var passed = entry.TotalScore10.HasValue && entry.TotalScore10 >= 5.0;
+                                <tr>
+                                    <td class="text-muted">@(i + 1)</td>
+                                    <td><span class="badge bg-light text-dark">@entry.StudentCode</span></td>
+                                    <td class="fw-semibold">@entry.StudentName</td>
+                                    <input type="hidden" name="Entries[@i].EnrollmentId" value="@entry.EnrollmentId" />
+                                    <input type="hidden" name="Entries[@i].StudentCode" value="@entry.StudentCode" />
+                                    <input type="hidden" name="Entries[@i].StudentName" value="@entry.StudentName" />
+                                    <td class="text-center p-1">
+                                        <input type="number" name="Entries[@i].ProcessScore"
+                                               value="@entry.ProcessScore" step="0.1" min="0" max="10"
+                                               class="form-control form-control-sm text-center" style="width:90px; margin:auto;" />
+                                    </td>
+                                    <td class="text-center p-1">
+                                        <input type="number" name="Entries[@i].MidtermScore"
+                                               value="@entry.MidtermScore" step="0.1" min="0" max="10"
+                                               class="form-control form-control-sm text-center" style="width:90px; margin:auto;" />
+                                    </td>
+                                    <td class="text-center p-1">
+                                        <input type="number" name="Entries[@i].FinalScore"
+                                               value="@entry.FinalScore" step="0.1" min="0" max="10"
+                                               class="form-control form-control-sm text-center" style="width:90px; margin:auto;" />
+                                    </td>
+                                    <td class="text-center fw-semibold">
+                                        @(entry.TotalScore10.HasValue ? entry.TotalScore10.Value.ToString("F1") : "—")
+                                    </td>
+                                    <td class="text-center">
+                                        @(entry.Score4.HasValue ? entry.Score4.Value.ToString("F2") : "—")
+                                    </td>
+                                    <td class="text-center">
+                                        @if (!string.IsNullOrEmpty(entry.LetterGrade))
+                                        {
+                                            <span class="badge @(passed ? "bg-success" : "bg-danger")">@entry.LetterGrade</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent text-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i>Save grades
+                </button>
+                <a asp-action="MyClasses" class="btn btn-outline-secondary ms-2">
+                    <i class="bi bi-arrow-left me-1"></i>Back
+                </a>
+            </div>
+        </div>
+    </form>
+}

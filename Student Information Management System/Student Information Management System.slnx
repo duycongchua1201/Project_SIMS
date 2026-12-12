@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="../SIMS.Application/SIMS.Application.csproj" Id="6a88ca55-fb4d-4b58-87d2-5717b86cd3de" />
+  <Project Path="../SIMS.Domain/SIMS.Domain.csproj" Id="96d2eb1a-bc2f-4881-8d6f-a9f51fc36398" />
+  <Project Path="../SIMS.Infrastructure/SIMS.Infrastructure.csproj" Id="4fd140ab-4d2b-48a4-baa2-7283dbd7d2e5" />
+  <Project Path="../SIMS.Persistence/SIMS.Persistence.csproj" Id="08383390-4d5c-4081-a218-c084289c46cc" />
+  <Project Path="Student Information Management System.csproj" />
+</Solution>

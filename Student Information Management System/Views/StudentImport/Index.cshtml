@@ -1,0 +1,33 @@
+@model SIMS.Application.DTOs.ImportResult
+@{
+    ViewData["Title"] = "Import students";
+}
+
+<h1>Import students</h1>
+<p>CSV columns: StudentCode, FullName, DateOfBirth (MM/dd/yyyy), Gender, PhoneNumber, Address, Email, Major, EnrollmentYear, Password.</p>
+<form asp-action="Index" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <input type="file" name="file" accept=".csv,text/csv" required />
+    <button type="submit" class="btn btn-primary">Import</button>
+</form>
+<p><a asp-action="Export">Export CSV</a> | <a asp-action="GenerateSample">Generate 50,000-row sample</a></p>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div asp-validation-summary="All" class="text-danger"></div>
+}
+
+@if (Model is not null)
+{
+    <div class="alert alert-info">Rows: @Model.TotalRows; imported: @Model.Imported; skipped: @Model.Skipped.</div>
+    @if (Model.Errors.Count > 0)
+    {
+        <h2>First 50 errors</h2>
+        <ul>
+            @foreach (var error in Model.Errors.Take(50))
+            {
+                <li>Line @error.LineNumber: @error.Reason</li>
+            }
+        </ul>
+    }
+}

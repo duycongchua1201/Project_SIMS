@@ -1,0 +1,113 @@
+@model Student_Information_Management_System.Models.TranscriptViewModel
+@{
+    ViewData["Title"] = "My transcript";
+
+    string CpaClass(double cpa) => cpa switch
+    {
+        >= 3.6 => "text-success fw-bold",
+        >= 3.0 => "text-primary fw-bold",
+        >= 2.0 => "text-warning fw-bold",
+        _ => "text-danger fw-bold"
+    };
+    string CpaLabel(double cpa) => cpa switch
+    {
+        >= 3.6 => "Excellent",
+        >= 3.2 => "Very good",
+        >= 2.5 => "Good",
+        >= 2.0 => "Average",
+        _ => "Poor"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0 fw-bold"><i class="bi bi-award-fill me-2 text-warning"></i>Transcript</h1>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body text-center">
+                <div class="text-muted small mb-1">Student</div>
+                <div class="fw-bold fs-5">@Model.FullName</div>
+                <div class="text-muted">@Model.StudentCode</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body text-center">
+                <div class="text-muted small mb-1">Accumulated credits</div>
+                <div class="fw-bold fs-2 text-primary">@Model.TotalCredits</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body text-center">
+                <div class="text-muted small mb-1">CPA (4.0 scale)</div>
+                <div class="@CpaClass(Model.Cpa) fs-2">@Model.Cpa.ToString("F2")</div>
+                <div class="badge bg-light text-dark mt-1">@CpaLabel(Model.Cpa)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header sims-card-header">
+        <i class="bi bi-journal-text me-1"></i>Course results
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Items.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>No academic results are available yet.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Semester</th>
+                            <th>Course code</th>
+                            <th>Course name</th>
+                            <th class="text-center">Credits</th>
+                            <th class="text-center">Score (10-point)</th>
+                            <th class="text-center">Score (4.0 scale)</th>
+                            <th class="text-center">Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            var passed = item.TotalScore10.HasValue && item.TotalScore10 >= 5.0;
+                            <tr>
+                                <td>@item.Semester</td>
+                                <td><span class="badge bg-light text-dark">@item.CourseCode</span></td>
+                                <td>@item.CourseName</td>
+                                <td class="text-center">@item.Credits</td>
+                                <td class="text-center fw-semibold">
+                                    @(item.TotalScore10.HasValue ? item.TotalScore10.Value.ToString("F1") : "—")
+                                </td>
+                                <td class="text-center">
+                                    @(item.Score4.HasValue ? item.Score4.Value.ToString("F2") : "—")
+                                </td>
+                                <td class="text-center">
+                                    @if (!string.IsNullOrEmpty(item.LetterGrade))
+                                    {
+                                        <span class="badge @(passed ? "bg-success" : "bg-danger")">@item.LetterGrade</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

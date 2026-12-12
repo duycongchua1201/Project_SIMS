@@ -1,0 +1,65 @@
+@model Student_Information_Management_System.Models.FacultyIndexViewModel
+@{
+    ViewData["Title"] = "Faculty Management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0 fw-bold"><i class="bi bi-person-badge-fill me-2 text-primary"></i>Faculty Members</h1>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-person-plus me-1"></i>Add faculty member
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header sims-card-header">
+        <i class="bi bi-table me-1"></i>Total: @Model.Faculties.Count faculty members
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Faculties.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>No faculty members yet.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Faculty ID</th>
+                            <th>Full name</th>
+                            <th>Department</th>
+                            <th>Email</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in Model.Faculties)
+                        {
+                            <tr>
+                                <td><span class="badge bg-light text-dark fw-semibold">@f.FacultyCode</span></td>
+                                <td class="fw-semibold">@f.FullName</td>
+                                <td>@f.Department</td>
+                                <td><a href="mailto:@f.Email" class="text-decoration-none">@f.Email</a></td>
+                                <td class="text-center">
+                                    <a asp-action="Edit" asp-route-id="@f.Id"
+                                       class="btn btn-sm btn-outline-warning me-1" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@f.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Delete faculty member @f.FullName?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

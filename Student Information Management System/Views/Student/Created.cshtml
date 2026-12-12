@@ -1,0 +1,16 @@
+@model Student_Information_Management_System.Models.StudentAccountCreatedViewModel
+@{
+    ViewData["Title"] = "Student account created";
+}
+
+<div class="alert alert-success">
+    <h1 class="h4">Student account created</h1>
+    <p>The student can sign in with this email and temporary password. The password must be changed after login.</p>
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+        <dt class="col-sm-3">Temporary password</dt>
+        <dd class="col-sm-9"><code>@Model.TemporaryPassword</code></dd>
+    </dl>
+</div>
+<a asp-action="Index" class="btn btn-primary">Back to students</a>

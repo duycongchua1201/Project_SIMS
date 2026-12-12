@@ -1,0 +1,62 @@
+@model Student_Information_Management_System.Models.MyClassesViewModel
+@{
+    ViewData["Title"] = "My class sections";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0 fw-bold"><i class="bi bi-journal-check me-2 text-primary"></i>Assigned class sections</h1>
+    <a asp-controller="CsvData" asp-action="Export" asp-route-entity="class-sections" class="btn btn-outline-success">
+        <i class="bi bi-download me-1"></i>Xuất CSV
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header sims-card-header">
+        <i class="bi bi-table me-1"></i>@Model.Classes.Count class sections
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Classes.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>No class sections are assigned to you.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Course code</th>
+                            <th>Course name</th>
+                            <th class="text-center">Credits</th>
+                            <th>Semester</th>
+                            <th>Schedule</th>
+                            <th class="text-center">Capacity</th>
+                            <th class="text-center">Enter grades</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.Classes)
+                        {
+                            <tr>
+                                <td><span class="badge bg-light text-dark fw-semibold">@c.CourseCode</span></td>
+                                <td class="fw-semibold">@c.CourseName</td>
+                                <td class="text-center"><span class="badge bg-primary">@c.Credits</span></td>
+                                <td>@c.Semester</td>
+                                <td class="text-muted small">@(c.Schedule ?? "—")</td>
+                                <td class="text-center">@c.RegisteredCount / @c.MaxStudents</td>
+                                <td class="text-center">
+                                    <a asp-controller="Grade" asp-action="GradeSheet" asp-route-id="@c.Id"
+                                       class="btn btn-sm btn-primary">
+                                        <i class="bi bi-pencil-square me-1"></i>Enter grades
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

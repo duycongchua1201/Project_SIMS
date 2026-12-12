@@ -1,0 +1,106 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var displayName = User.Identity?.Name?.Split('@')[0] ?? "User";
+}
+
+<div class="dashboard-page">
+    <header class="dashboard-heading">
+        <div><p class="eyebrow">STUDENT INFORMATION MANAGEMENT</p><h1>Welcome back, @displayName</h1><p class="text-muted mb-0">Your academic workspace at a glance.</p></div>
+        <div class="dashboard-date"><i class="bi bi-calendar3 me-2"></i>@DateTime.Today.ToString("MM/dd/yyyy")</div>
+    </header>
+
+    @if (Model.Administrator is { } admin)
+    {
+        <section aria-label="Administrator overview">
+            <div class="stat-grid">
+                <article class="stat-card"><span class="stat-icon stat-blue"><i class="bi bi-people-fill"></i></span><div><span class="stat-label">Total students</span><strong>@admin.TotalStudents</strong><small>Student profiles in the system</small></div></article>
+                <article class="stat-card"><span class="stat-icon stat-green"><i class="bi bi-person-check-fill"></i></span><div><span class="stat-label">Active students</span><strong>@admin.ActiveStudents</strong><small>With a current registration</small></div></article>
+                <article class="stat-card"><span class="stat-icon stat-violet"><i class="bi bi-journals"></i></span><div><span class="stat-label">Courses</span><strong>@admin.TotalCourses</strong><small>Available in the catalog</small></div></article>
+                <article class="stat-card"><span class="stat-icon stat-amber"><i class="bi bi-person-workspace"></i></span><div><span class="stat-label">Faculty</span><strong>@admin.TotalFaculty</strong><small>Faculty profiles</small></div></article>
+            </div>
+            <div class="dashboard-panels">
+                <section class="dashboard-panel">
+                    <div class="panel-heading"><div><h2>Recent registrations</h2><p>Latest student profiles added</p></div><a asp-controller="Student" asp-action="Index" class="panel-link">All students <i class="bi bi-arrow-right"></i></a></div>
+                    @if (admin.RecentStudents.Count == 0)
+                    {<div class="empty-state"><span><i class="bi bi-person-plus"></i></span><strong>No registrations yet</strong><p>New student profiles will appear here.</p></div>}
+                    else
+                    {<div class="table-responsive"><table class="table dashboard-table align-middle mb-0"><thead><tr><th>Student</th><th>Major</th><th>Registered</th></tr></thead><tbody>@foreach (var student in admin.RecentStudents)
+                        {<tr><td><div class="person-cell"><span class="avatar avatar-blue">@student.FullName.FirstOrDefault()</span><span><strong>@student.FullName</strong><small>@student.StudentCode</small></span></div></td><td>@student.Major</td><td>@student.RegisteredAt.ToLocalTime().ToString("MM/dd/yyyy")</td></tr>}</tbody></table></div>}
+                </section>
+                <section class="dashboard-panel">
+                    <div class="panel-heading"><div><h2>Academic activity</h2><p>Recent course registrations</p></div></div>
+                    @if (admin.RecentActivities.Count == 0)
+                    {<div class="empty-state"><span><i class="bi bi-activity"></i></span><strong>No recent activity</strong><p>Academic updates will appear here.</p></div>}
+                    else
+                    {<div class="activity-list">@foreach (var activity in admin.RecentActivities)
+                        {<article class="activity-item"><span class="activity-icon"><i class="bi bi-journal-plus"></i></span><div><strong>@activity.Title</strong><p>@activity.Description</p><small>@activity.OccurredAt.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</small></div></article>}</div>}
+                </section>
+            </div>
+            <section class="quick-access-section"><div class="section-heading"><div><h2>Quick access</h2><p>Common administrator tasks</p></div></div><div class="quick-access-grid">
+                <a class="quick-link" asp-controller="Student" asp-action="Index"><span class="quick-icon stat-blue"><i class="bi bi-people-fill"></i></span><span><strong>Student management</strong><small>Review student records</small></span><i class="bi bi-arrow-up-right"></i></a>
+                <a class="quick-link" asp-controller="Course" asp-action="Index"><span class="quick-icon stat-violet"><i class="bi bi-journals"></i></span><span><strong>Course management</strong><small>Manage courses and classes</small></span><i class="bi bi-arrow-up-right"></i></a>
+                <a class="quick-link" asp-controller="StudentImport" asp-action="Index"><span class="quick-icon stat-green"><i class="bi bi-file-earmark-spreadsheet"></i></span><span><strong>CSV import</strong><small>Import student records</small></span><i class="bi bi-arrow-up-right"></i></a>
+            </div></section>
+        </section>
+    }
+    else if (Model.Faculty is { } faculty)
+    {
+        <section aria-label="Faculty overview">
+            <div class="stat-grid stat-grid-three">
+                <article class="stat-card"><span class="stat-icon stat-blue"><i class="bi bi-journal-bookmark-fill"></i></span><div><span class="stat-label">Assigned courses</span><strong>@faculty.AssignedCourses</strong><small>Teaching sections</small></div></article>
+                <article class="stat-card"><span class="stat-icon stat-violet"><i class="bi bi-people-fill"></i></span><div><span class="stat-label">Enrolled students</span><strong>@faculty.TotalEnrolledStudents</strong><small>Across your sections</small></div></article>
+                <article class="stat-card"><span class="stat-icon stat-amber"><i class="bi bi-ui-checks"></i></span><div><span class="stat-label">Grading progress</span><strong>@faculty.GradedStudents / @faculty.TotalEnrolledStudents</strong><small>@faculty.StudentsToGrade remaining</small><div class="progress dashboard-progress" role="progressbar" aria-label="Grading progress" aria-valuenow="@(faculty.TotalEnrolledStudents == 0 ? 0 : faculty.GradedStudents * 100 / faculty.TotalEnrolledStudents)" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:@(faculty.TotalEnrolledStudents == 0 ? 0 : faculty.GradedStudents * 100 / faculty.TotalEnrolledStudents)%"></div></div></div></article>
+            </div>
+            <div class="dashboard-panels">
+                <section class="dashboard-panel"><div class="panel-heading"><div><h2>Assigned courses</h2><p>Your teaching sections</p></div><a asp-controller="Grade" asp-action="MyClasses" class="panel-link">Open gradebook <i class="bi bi-arrow-right"></i></a></div>
+                    @if (faculty.Courses.Count == 0)
+                    {<div class="empty-state"><span><i class="bi bi-journal-x"></i></span><strong>No assigned courses</strong><p>Assigned sections will appear here.</p></div>}
+                    else
+                    {<div class="course-list">@foreach (var course in faculty.Courses)
+                        {<a class="course-row" asp-controller="Grade" asp-action="GradeSheet" asp-route-id="@course.ClassSectionId"><span class="course-mark"><i class="bi bi-book"></i></span><span class="course-info"><strong>@course.CourseCode · @course.CourseName</strong><small>@course.Semester · @course.EnrolledStudents students</small></span><span class="course-progress">@course.GradedStudents / @course.EnrolledStudents graded</span><i class="bi bi-chevron-right"></i></a>}</div>}
+                </section>
+                <section class="dashboard-panel"><div class="panel-heading"><div><h2>Recent activity</h2><p>Updates in your classes</p></div></div>
+                    @if (faculty.RecentActivities.Count == 0)
+                    {<div class="empty-state"><span><i class="bi bi-activity"></i></span><strong>No recent activity</strong><p>Student and grading updates will appear here.</p></div>}
+                    else
+                    {<div class="activity-list">@foreach (var activity in faculty.RecentActivities)
+                        {<article class="activity-item"><span class="activity-icon"><i class="bi bi-@(activity.Kind == "grade" ? "check2-square" : "person-plus")"></i></span><div><strong>@activity.Title</strong><p>@activity.Description</p><small>@activity.OccurredAt.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</small></div></article>}</div>}
+                </section>
+            </div>
+            <section class="quick-access-section"><div class="quick-access-grid"><a class="quick-link" asp-controller="Grade" asp-action="MyClasses"><span class="quick-icon stat-blue"><i class="bi bi-journal-check"></i></span><span><strong>Open gradebook</strong><small>Review classes and enter grades</small></span><i class="bi bi-arrow-up-right"></i></a></div></section>
+        </section>
+    }
+    else if (Model.Student is { } student)
+    {
+        <section aria-label="Student overview">
+            <div class="student-profile-card"><span class="student-profile-avatar"><i class="bi bi-person-fill"></i></span><div class="student-profile-info"><span class="eyebrow">STUDENT PROFILE · @student.StudentCode</span><h2>@student.FullName</h2><p>@student.Major · @student.Email</p></div><div class="profile-year"><span>Enrollment year</span><strong>@student.EnrollmentYear</strong></div></div>
+            <div class="stat-grid stat-grid-three">
+                <article class="stat-card"><span class="stat-icon stat-blue"><i class="bi bi-calendar2-week"></i></span><div><span class="stat-label">Current semester</span><strong class="stat-text">@(student.CurrentSemester ?? "—")</strong><small>Your active study period</small></div></article>
+                <article class="stat-card"><span class="stat-icon stat-green"><i class="bi bi-graph-up-arrow"></i></span><div><span class="stat-label">Current GPA</span><strong>@(student.CurrentGpa?.ToString("0.00") ?? "—")</strong><small>Current semester grades</small></div></article>
+                <article class="stat-card"><span class="stat-icon stat-violet"><i class="bi bi-award-fill"></i></span><div><span class="stat-label">Accumulated credits</span><strong>@student.AccumulatedCredits</strong><small>Credits with recorded grades</small></div></article>
+            </div>
+            <div class="dashboard-panels">
+                <section class="dashboard-panel"><div class="panel-heading"><div><h2>Enrolled courses</h2><p>@(student.CurrentSemester ?? "Current semester")</p></div><a asp-controller="Enrollment" asp-action="MyEnrollments" class="panel-link">Timetable <i class="bi bi-arrow-right"></i></a></div>
+                    @if (student.Courses.Count == 0)
+                    {<div class="empty-state"><span><i class="bi bi-calendar2-x"></i></span><strong>No courses this semester</strong><p>Your current registrations will appear here.</p><a class="btn btn-primary btn-sm mt-2" asp-controller="Enrollment" asp-action="Browse">Browse courses</a></div>}
+                    else
+                    {<div class="course-list">@foreach (var course in student.Courses)
+                        {<div class="course-row"><span class="course-mark"><i class="bi bi-book"></i></span><span class="course-info"><strong>@course.CourseCode · @course.CourseName</strong><small>@course.Semester · @course.Schedule</small></span><span class="status-pill">@course.Status</span></div>}</div>}
+                </section>
+                <section class="dashboard-panel"><div class="panel-heading"><div><h2>Recent results</h2><p>Your latest recorded grades</p></div><a asp-controller="Student" asp-action="MyTranscript" class="panel-link">Transcript <i class="bi bi-arrow-right"></i></a></div>
+                    @if (student.RecentResults.Count == 0)
+                    {<div class="empty-state"><span><i class="bi bi-clipboard2-data"></i></span><strong>No results recorded</strong><p>Published grades will appear here.</p></div>}
+                    else
+                    {<div class="result-list">@foreach (var result in student.RecentResults)
+                        {<article class="result-row"><span class="result-mark"><i class="bi bi-award"></i></span><span class="course-info"><strong>@result.CourseCode · @result.CourseName</strong><small>@result.Semester · @result.PublishedAt.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</small></span><span class="result-score">@(result.Score10?.ToString("0.0") ?? "—")<small>@result.LetterGrade</small></span></article>}</div>}
+                </section>
+            </div>
+            <section class="quick-access-section"><div class="quick-access-grid"><a class="quick-link" asp-controller="Student" asp-action="MyTranscript"><span class="quick-icon stat-violet"><i class="bi bi-award-fill"></i></span><span><strong>Transcript</strong><small>Review your academic record</small></span><i class="bi bi-arrow-up-right"></i></a><a class="quick-link" asp-controller="Enrollment" asp-action="MyEnrollments"><span class="quick-icon stat-blue"><i class="bi bi-calendar-week"></i></span><span><strong>Timetable</strong><small>View enrolled classes</small></span><i class="bi bi-arrow-up-right"></i></a></div></section>
+        </section>
+    }
+    else
+    {
+        <section class="dashboard-panel empty-state dashboard-unavailable" role="status"><span><i class="bi bi-person-exclamation"></i></span><strong>Dashboard data is unavailable</strong><p>We could not find a profile linked to this account. Contact your system administrator.</p></section>
+    }
+</div>

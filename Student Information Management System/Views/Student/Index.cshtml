@@ -1,0 +1,134 @@
+@model Student_Information_Management_System.Models.StudentIndexViewModel
+@{
+    ViewData["Title"] = "Student management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0 fw-bold"><i class="bi bi-people-fill me-2 text-primary"></i>Students</h1>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="CsvData" asp-action="Index" asp-route-entity="students" class="btn btn-outline-primary">
+            <i class="bi bi-upload me-1"></i>Nhập CSV
+        </a>
+        <a asp-controller="CsvData" asp-action="Export" asp-route-entity="students"
+           asp-route-search="@Model.Search" asp-route-major="@Model.Major" class="btn btn-outline-success">
+            <i class="bi bi-download me-1"></i>Xuất CSV
+        </a>
+        <a asp-controller="CsvData" asp-action="Export" asp-route-entity="students" asp-route-all="true"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-download me-1"></i>Xuất tất cả
+        </a>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-person-plus me-1"></i>Add new
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body py-2">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label fw-semibold mb-1">Search</label>
+                <input type="text" name="search" value="@Model.Search" class="form-control"
+                       placeholder="Name or student ID..." />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold mb-1">Major</label>
+                <input type="text" name="major" value="@Model.Major" class="form-control"
+                       placeholder="Filter by major..." />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search me-1"></i>Search
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-x-lg me-1"></i>Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header sims-card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-table me-1"></i>Total: @Model.TotalCount students</span>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Students.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>No students found.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Full name</th>
+                            <th>Gender</th>
+                            <th>Major</th>
+                            <th>Enrollment year</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.Students)
+                        {
+                            <tr>
+                                <td><span class="badge bg-light text-dark fw-semibold">@s.StudentCode</span></td>
+                                <td class="fw-semibold">@s.FullName</td>
+                                <td>@s.Gender</td>
+                                <td>@s.Major</td>
+                                <td>@s.EnrollmentYear</td>
+                                <td><a href="mailto:@s.Email" class="text-decoration-none">@s.Email</a></td>
+                                <td>@(s.PhoneNumber ?? "—")</td>
+                                <td class="text-center">
+                                    <a asp-action="Details" asp-route-id="@s.Id"
+                                       class="btn btn-sm btn-outline-info me-1" title="Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@s.Id"
+                                       class="btn btn-sm btn-outline-warning me-1" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Delete student @s.FullName?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @* Pagination *@
+            @if (Model.TotalPages > 1)
+            {
+                <div class="d-flex justify-content-center py-3">
+                    <nav>
+                        <ul class="pagination mb-0">
+                            @for (int p = 1; p <= Model.TotalPages; p++)
+                            {
+                                <li class="page-item @(p == Model.Page ? "active" : "")">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-search="@Model.Search"
+                                       asp-route-major="@Model.Major"
+                                       asp-route-page="@p">@p</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                </div>
+            }
+        }
+    </div>
+</div>

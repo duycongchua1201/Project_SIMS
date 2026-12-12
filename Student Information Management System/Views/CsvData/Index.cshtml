@@ -1,0 +1,96 @@
+@{
+    ViewData["Title"] = "Nhập dữ liệu CSV";
+    var selectedEntity = (string?)ViewBag.Entity ?? "students";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0 fw-bold"><i class="bi bi-file-earmark-spreadsheet me-2 text-primary"></i>Nhập dữ liệu CSV</h1>
+    <a asp-controller="Student" asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Quay lại
+    </a>
+</div>
+
+<div id="csvImport"
+     data-preview-url="@Url.Action("Preview", "CsvData")"
+     data-import-url="@Url.Action("Import", "CsvData")"
+     data-template-url="@Url.Action("Template", "CsvData")">
+    <div class="d-none">@Html.AntiForgeryToken()</div>
+    <div class="card mb-3">
+        <div class="card-header sims-card-header"><strong>Bước 1: Tải tệp lên</strong></div>
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold" for="csvEntity">Loại dữ liệu</label>
+                    <select class="form-select" id="csvEntity">
+                        <option value="students" selected="@(selectedEntity == "students")">Sinh viên</option>
+                        <option value="class-sections" selected="@(selectedEntity == "class-sections")">Lớp học phần</option>
+                        <option value="courses" selected="@(selectedEntity == "courses")">Môn học</option>
+                        <option value="grades" selected="@(selectedEntity == "grades")">Điểm</option>
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label fw-semibold" for="csvFile">Tệp CSV</label>
+                    <input class="form-control" id="csvFile" type="file" accept=".csv,text/csv" />
+                    <div class="form-text">Tối đa 5 MB và 10.000 dòng dữ liệu. Chấp nhận UTF-8 có hoặc không có BOM.</div>
+                    <div class="form-text">Mật khẩu không được xuất ra CSV; cần nhập mật khẩu cho từng sinh viên mới.</div>
+                    <div class="form-text">Mã môn, giảng viên, sinh viên trong dòng mẫu chỉ minh họa; hãy dùng mã có thật trong hệ thống.</div>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <a class="btn btn-outline-primary" id="csvTemplate" href="#">
+                        <i class="bi bi-download me-1"></i>Tải file mẫu
+                    </a>
+                    <button class="btn btn-primary" type="button" id="csvPreviewButton">
+                        <i class="bi bi-eye me-1"></i>Xem trước
+                    </button>
+                </div>
+            </div>
+            <div id="csvMessage" class="alert d-none mt-3 mb-0" role="status" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <div class="card mb-3 d-none" id="csvPreviewStep">
+        <div class="card-header sims-card-header d-flex justify-content-between align-items-center">
+            <strong>Bước 2: Xem trước và kiểm tra</strong>
+            <span class="small" id="csvCounts"></span>
+        </div>
+        <div class="card-body">
+            <p class="text-muted small">Bảng hiển thị tối đa 100 dòng đầu. Tệp được kiểm tra lại trên máy chủ khi xác nhận nhập.</p>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered align-middle mb-0">
+                    <thead class="table-light" id="csvPreviewHead"></thead>
+                    <tbody id="csvPreviewBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3 d-none" id="csvConfirmStep">
+        <div class="card-header sims-card-header"><strong>Bước 3: Xác nhận nhập</strong></div>
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold" for="csvConflict">Bản ghi đã tồn tại</label>
+                    <select class="form-select" id="csvConflict">
+                        <option value="skip">Bỏ qua</option>
+                        <option value="update">Cập nhật</option>
+                        <option value="error">Báo lỗi</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <button class="btn btn-success" type="button" id="csvImportButton">
+                        <i class="bi bi-upload me-1"></i>Nhập dữ liệu hợp lệ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card d-none" id="csvResultStep">
+        <div class="card-header sims-card-header"><strong>Kết quả nhập</strong></div>
+        <div class="card-body" id="csvResult"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/csv-import.js" asp-append-version="true"></script>
+}
